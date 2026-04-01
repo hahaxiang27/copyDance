@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>舞蹈练习神器</title>
+    <meta
+      name="description"
+      content="上传或导入舞蹈视频，做慢放、镜像、A/B 循环、片段保存，以及手机端全屏并排跟跳练习。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <button id="brandButton" class="brand" type="button">
+          <span class="brand-mark"></span>
+          <span>
+            <strong>舞蹈练习神器</strong>
+            <em>Dance Practice Studio</em>
+          </span>
+        </button>
+        <button id="homeButton" class="ghost-button hidden" type="button">返回首页</button>
+      </header>
+
+      <main>
+        <section id="homeView" class="view hero-view">
+          <div class="hero-panel glass-card">
+            <div class="hero-copyblock">
+              <p class="eyebrow">Mobile First Practice</p>
+              <h1>把跟跳、慢放、片段循环放到同一个练习台</h1>
+              <p class="hero-copy">
+                先导入老师视频，再用 A/B 循环、镜像、节拍与笔记拆动作。手机端可以一键进入全屏并排跟跳，左侧看原视频，右侧看前置镜头与合成回放。
+              </p>
+            </div>
+
+            <div class="hero-pills" aria-label="功能亮点">
+              <span class="hero-pill">Slow Motion</span>
+              <span class="hero-pill">Mirror View</span>
+              <span class="hero-pill">A-B Loop</span>
+              <span class="hero-pill">Parallel Practice</span>
+            </div>
+
+            <div class="source-panel">
+              <div class="source-card">
+                <label class="section-label" for="videoFileInput">上传本地视频</label>
+                <input id="videoFileInput" class="file-input" type="file" accept="video/*" />
+                <p class="muted-copy">支持手机拍摄视频、课程录屏或下载到本地的练习素材。</p>
+              </div>
+
+              <div class="source-card">
+                <label class="section-label" for="videoUrlInput">导入视频链接</label>
+                <div class="inline-form">
+                  <input
+                    id="videoUrlInput"
+                    type="url"
+                    placeholder="https://example.com/dance.mp4"
+                    autocomplete="off"
+                  />
+                  <button id="loadUrlButton" class="primary-button" type="button">载入视频</button>
+                </div>
+                <p class="muted-copy">建议使用允许跨域访问的视频地址，这样更容易完成并排合成录制。</p>
+              </div>
+            </div>
+
+            <div class="hero-footnote">
+              <span>纯前端运行</span>
+              <span>按视频单独记忆练习状态</span>
+              <span>优先适配手机竖屏练习</span>
+            </div>
+
+            <div class="hero-showcase" aria-label="练习流程">
+              <article class="showcase-card">
+                <p class="showcase-kicker">Step 1</p>
+                <h3>先切片段</h3>
+                <p>用 A/B 标点或直接保存片段，把一个八拍拆到足够细。</p>
+              </article>
+              <article class="showcase-card">
+                <p class="showcase-kicker">Step 2</p>
+                <h3>再做慢放</h3>
+                <p>慢放、镜像、节拍器和笔记都留在同一个练习页，不需要跳来跳去。</p>
+              </article>
+              <article class="showcase-card">
+                <p class="showcase-kicker">Step 3</p>
+                <h3>最后并排跟跳</h3>
+                <p>手机一键进入全屏左右并排，练完直接看合成回放，确认动作和时机。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="practiceView" class="view practice-view hidden">
+          <div class="practice-grid">
+            <section class="player-panel glass-card">
+              <div class="player-header">
+                <div>
+                  <p class="eyebrow">Practice Session</p>
+                  <h2 id="sessionTitle">等待载入视频</h2>
+                </div>
+                <div id="sourceBadge" class="source-badge">未载入</div>
+              </div>
+
+              <div class="session-ribbon" aria-label="当前练习状态">
+                <span class="session-chip">慢放与镜像</span>
+                <span class="session-chip">A/B 循环</span>
+                <span class="session-chip">并排跟跳</span>
+              </div>
+
+              <div id="videoStage" class="video-stage">
+                <div id="singleVideoPane" class="single-video-pane">
+                  <video
+                    id="practiceVideo"
+                    playsinline
+                    crossorigin="anonymous"
+                    controlslist="nodownload noplaybackrate"
+                  ></video>
+                </div>
+                <div id="videoOverlay" class="video-overlay">
+                  <p>先上传视频或导入链接，练习区会在这里展开。</p>
+                </div>
+              </div>
+
+              <div class="timeline-panel">
+                <div class="time-meta">
+                  <span id="timeCurrent">00:00</span>
+                  <span id="timeDuration">00:00</span>
+                </div>
+                <div class="timeline-slider-wrap">
+                  <div class="timeline-track-visual" aria-hidden="true">
+                    <div id="loopTrackSegment" class="loop-track-segment hidden"></div>
+                    <div id="loopMarkerA" class="loop-marker loop-marker-a hidden"></div>
+                    <div id="loopMarkerB" class="loop-marker loop-marker-b hidden"></div>
+                  </div>
+                  <input id="scrubber" type="range" min="0" max="0" step="0.01" value="0" />
+                </div>
+                <div class="loop-readout">
+                  <span id="loopRangeLabel">还没有设置 A/B 区间</span>
+                  <span id="loopStatusLabel">循环关闭</span>
+                </div>
+              </div>
+
+              <div class="control-card glass-card control-card-wide parallel-entry-card">
+                <div class="card-heading">
+                  <h3>并排预览</h3>
+                </div>
+                <button id="cameraPreviewButton" class="primary-button" type="button">并排预览</button>
+                <p id="recordHint" class="muted-copy">
+                  进入手机全屏并排模式后，只保留原视频和前置镜头的左右并排预览，暂时不提供并排录制与回放。
+                </p>
+              </div>
+            </section>
+
+            <section id="controlsPanel" class="controls-panel">
+              <div class="controls-header">
+                <div>
+                  <p class="controls-kicker">Live Controls</p>
+                  <h3>练习控制台</h3>
+                </div>
+                <button id="controlsCollapseButton" class="ghost-button controls-collapse-button" type="button">
+                  收起控制台
+                </button>
+              </div>
+
+              <div id="controlsPanelBody" class="controls-panel-body">
+
+              <div class="control-card glass-card control-card-primary">
+                <div class="card-heading">
+                  <h3>播放控制</h3>
+                  <button id="playToggleButton" class="ghost-button" type="button">播放</button>
+                </div>
+                <div class="seek-actions">
+                  <button id="jumpBackFiveButton" class="secondary-button" type="button">-5s</button>
+                  <button id="jumpBackTwoButton" class="secondary-button" type="button">-2s</button>
+                  <button id="jumpForwardTwoButton" class="secondary-button" type="button">+2s</button>
+                  <button id="jumpForwardFiveButton" class="secondary-button" type="button">+5s</button>
+                </div>
+                <div class="speed-group" id="speedGroup">
+                  <button class="chip-button" type="button" data-speed="0.5">0.5x</button>
+                  <button class="chip-button" type="button" data-speed="0.75">0.75x</button>
+                  <button class="chip-button active" type="button" data-speed="1">1x</button>
+                </div>
+                <div class="media-actions">
+                  <button id="muteToggleButton" class="secondary-button" type="button">静音</button>
+                  <label class="volume-control" for="volumeInput">
+                    <span>音量</span>
+                    <input id="volumeInput" type="range" min="0" max="1" step="0.05" value="1" />
+                  </label>
+                  <button id="fullscreenButton" class="secondary-button" type="button">全屏</button>
+                </div>
+              </div>
+
+              <div class="control-card glass-card">
+                <div class="card-heading">
+                  <h3>镜像</h3>
+                </div>
+                <button id="mirrorButton" class="secondary-button" type="button">打开镜像</button>
+              </div>
+
+              <div class="control-card glass-card control-card-wide">
+                <div class="card-heading">
+                  <h3>A/B 循环</h3>
+                  <button id="loopToggleButton" class="ghost-button" type="button">启用循环</button>
+                </div>
+                <div class="loop-actions">
+                  <button id="setPointAButton" class="secondary-button" type="button">设置 A 点</button>
+                  <button id="setPointBButton" class="secondary-button" type="button">设置 B 点</button>
+                  <button id="saveClipButton" class="secondary-button" type="button">保存片段</button>
+                  <button id="updateClipButton" class="secondary-button" type="button">更新当前片段</button>
+                  <button id="clearLoopButton" class="text-button" type="button">清空 A/B</button>
+                </div>
+                <p id="loopHint" class="muted-copy">先在当前时间设置 A 点，再往后设置 B 点，就能进入循环练习。</p>
+                <div id="savedClips" class="saved-clips empty-state">还没有保存片段。</div>
+              </div>
+
+              <div class="control-card glass-card">
+                <div class="card-heading">
+                  <h3>节拍器</h3>
+                  <button id="metronomeToggleButton" class="ghost-button" type="button">启动</button>
+                </div>
+                <div class="metronome-row">
+                  <label for="bpmInput">BPM</label>
+                  <input id="bpmInput" type="number" min="40" max="240" step="1" value="96" />
+                </div>
+              </div>
+
+              <div class="control-card glass-card notes-card control-card-wide">
+                <div class="card-heading">
+                  <h3>练习笔记</h3>
+                </div>
+                <textarea
+                  id="notesInput"
+                  rows="6"
+                  placeholder="记下数拍、重心变化、手位提醒或需要重点重复的动作。"
+                ></textarea>
+                <div class="notes-footer">
+                  <span class="muted-copy">笔记会跟随当前视频一起保存。</span>
+                  <button id="copyNotesButton" class="text-button" type="button">复制笔记</button>
+                </div>
+              </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <div id="parallelModeRoot" class="parallel-mode hidden" aria-hidden="true">
+        <div id="parallelModeStage" class="parallel-mode-stage">
+          <div id="parallelTopControls" class="parallel-top-controls">
+            <button
+              id="parallelRecordButton"
+              class="parallel-icon-button"
+              type="button"
+              aria-label="播放原视频"
+              title="播放原视频"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"></path>
+              </svg>
+            </button>
+            <button
+              id="parallelPauseButton"
+              class="parallel-icon-button hidden"
+              type="button"
+              aria-label="暂停录制"
+              title="暂停录制"
+              aria-hidden="true"
+              tabindex="-1"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor"></path>
+              </svg>
+            </button>
+            <button
+              id="parallelStopButton"
+              class="parallel-icon-button parallel-icon-button-stop"
+              type="button"
+              aria-label="退出预览"
+              title="退出预览"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.76 6.34 12 10.58l4.24-4.24 1.42 1.42L13.42 12l4.24 4.24-1.42 1.42L12 13.42l-4.24 4.24-1.42-1.42L10.58 12 6.34 7.76Z" fill="currentColor"></path>
+              </svg>
+            </button>
+          </div>
+
+          <section id="parallelLiveLayout" class="parallel-live-layout">
+            <section class="parallel-pane parallel-pane-original">
+            <div class="parallel-pane-label">原视频</div>
+            <div id="parallelOriginalViewport" class="parallel-original-viewport">
+              <div id="parallelOriginalShell" class="parallel-original-shell">
+                <video
+                  id="parallelOriginalVideo"
+                  playsinline
+                  crossorigin="anonymous"
+                  controlslist="nodownload noplaybackrate"
+                ></video>
+              </div>
+            </div>
+            </section>
+
+            <section class="parallel-pane parallel-pane-camera">
+              <div class="parallel-pane-label">前置镜头</div>
+              <div class="parallel-camera-stack">
+                <video
+                  id="parallelPreviewVideo"
+                  playsinline
+                  autoplay
+                  muted
+                  controlslist="nodownload noplaybackrate"
+                ></video>
+              </div>
+              <div id="parallelStatusPill" class="parallel-status-pill">并排预览</div>
+            </section>
+          </section>
+
+          <div id="parallelCountdown" class="parallel-countdown hidden" aria-live="assertive"></div>
+          <div id="parallelRendering" class="parallel-rendering hidden">
+            <span>正在生成合成回放...</span>
+          </div>
+          <div id="parallelOrientationPrompt" class="parallel-orientation-prompt hidden">
+            <div class="parallel-orientation-card">
+              <strong>请打开自动旋转并横屏</strong>
+              <p>手机或平板进入并排预览后，必须切到横屏才能开始预览；电脑可直接左右并排预览。</p>
+            </div>
+          </div>
+          <div id="parallelPlaybackView" class="parallel-playback-view hidden">
+            <video
+              id="parallelPlaybackVideo"
+              playsinline
+              controls
+              controlslist="nodownload noplaybackrate"
+            ></video>
+            <div class="parallel-playback-actions">
+              <button id="parallelDownloadButton" class="primary-button" type="button">下载回放</button>
+              <button id="parallelReturnButton" class="secondary-button" type="button">返回主页</button>
+              <button id="parallelReplayButton" class="secondary-button" type="button">继续录制</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
